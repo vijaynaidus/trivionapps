@@ -14,6 +14,9 @@
     "dbvault.trivionapps.com": "dbvault",
     "securepilot.trivionapps.com": "securepilot",
     "finvault.trivionapps.com": "finvault",
+    "astro.trivionapps.com": "astro",
+    "students.trivionapps.com": "vidya-finder",
+    "jobs.trivionapps.com": "job-search-hub",
   };
   const uuid = () => crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const optOutKey = "trivion-analytics-opt-out";

@@ -15,6 +15,9 @@ const APP_NAMES = {
   dbvault: "VaultDB",
   securepilot: "SecurePilot",
   finvault: "FinVault",
+  astro: "Jyotish & Palm Reader",
+  "vidya-finder": "Vidya Finder",
+  "job-search-hub": "Job Search Hub",
 };
 const APP_URLS = {
   arthataxai: "https://arthataxai.trivionapps.com/",
@@ -31,6 +34,9 @@ const APP_URLS = {
   dbvault: "https://dbvault.trivionapps.com/",
   securepilot: "https://securepilot.trivionapps.com/",
   finvault: "https://finvault.trivionapps.com/",
+  astro: "https://astro.trivionapps.com/",
+  "vidya-finder": "https://students.trivionapps.com/",
+  "job-search-hub": "https://jobs.trivionapps.com/",
 };
 
 const textEncoder = new TextEncoder();
