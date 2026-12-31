@@ -5,3 +5,4 @@ work/
 site-stage-*/
 trivion-site-*.tar.gz
 *.log
+data/

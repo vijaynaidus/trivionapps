@@ -1,4 +1,4 @@
-const CACHE_NAME = "trivion-shell-v24";
+const CACHE_NAME = "trivion-shell-v25";
 const SHELL = ["/", "/index.html"];
 
 self.addEventListener("install", (event) => {
