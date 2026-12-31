@@ -1,0 +1,143 @@
+/* ============================================================
+   Compact, organised layout — loaded after every other style.
+   Goals: about half the page height, a tidy 4-up app grid,
+   readable sizes, and calm motion that feels premium.
+   ============================================================ */
+
+/* ---------- overall width & rhythm ---------- */
+.shell { width: min(1240px, calc(100% - 40px)) !important; }
+h2, .section-head h2, .intro h2, .manifesto h2 {
+  font-size: clamp(2rem, 3.4vw, 3.1rem) !important;
+  line-height: 1.02 !important; letter-spacing: -.04em !important; max-width: 16ch;
+}
+
+/* ---------- hero: shorter, sharper ---------- */
+.hero { min-height: 0 !important; }
+.hero-inner {
+  min-height: 0 !important; padding: 128px 0 64px !important;
+  gap: 48px !important; grid-template-columns: 1.1fr .9fr !important;
+}
+.hero h1, h1 {
+  font-size: clamp(2.8rem, 5.4vw, 4.8rem) !important; line-height: .95 !important;
+  letter-spacing: -.05em !important; margin: 18px 0 !important; max-width: 11ch;
+}
+.hero-copy > p { font-size: 1.05rem !important; line-height: 1.65 !important; max-width: 560px; }
+.orbit { max-width: 420px !important; }
+.hero-proof { margin-top: 28px !important; }
+
+/* ---------- intro / featured ---------- */
+.intro { padding: 72px 0 40px !important; gap: 48px !important; }
+.featured { padding: 24px 0 28px !important; }
+.featured-grid { gap: 14px !important; margin-top: 18px !important; }
+.feature-card { padding: 20px !important; border-radius: 20px !important; }
+.feature-card h3 { font-size: 1.15rem !important; margin: 10px 0 6px !important; }
+
+/* ---------- products: tidy 4-up grid ---------- */
+.portfolio-wrap { padding: 56px 0 64px !important; border-radius: 32px !important; }
+.section-head { margin-bottom: 26px !important; gap: 24px !important; }
+.filters { margin-bottom: 22px !important; }
+.apps { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 18px !important; }
+.apps .app, .apps .app:nth-child(n) {
+  grid-column: auto !important; min-height: 0 !important;
+  padding: 14px 14px 16px !important; border-radius: 20px !important;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease !important;
+  will-change: transform;
+}
+.apps .app::after {                    /* soft gradient edge on hover */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(var(--glow-rgb), .9), transparent 40%, transparent 60%, rgba(var(--glow-rgb), .6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .35s ease;
+}
+.apps .app:hover { transform: translateY(-6px) !important; box-shadow: 0 22px 50px rgba(9, 30, 60, .16) !important; }
+.apps .app:hover::after { opacity: 1; }
+.app-top { gap: 8px; }
+.app-num { font-size: .66rem !important; letter-spacing: .1em !important; }
+.app-type { font-size: .62rem !important; letter-spacing: .1em; opacity: .8; text-align: right; }
+.apps .app-art {
+  height: auto !important; aspect-ratio: 16 / 10; margin: 12px 0 14px !important;
+  border-radius: 14px !important; box-shadow: 0 6px 18px rgba(9, 30, 60, .12);
+}
+.apps .app-preview img { transition: transform .7s cubic-bezier(.2,.8,.2,1) !important; transform: none; }
+.apps .app:hover .app-preview img { transform: scale(1.06) !important; }
+.apps .app h3 {
+  font-size: 1.22rem !important; line-height: 1.15 !important; letter-spacing: -.02em !important; margin: 0 0 6px !important;
+}
+.apps .app p {
+  font-size: .87rem !important; line-height: 1.5 !important;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.apps .app-footer { padding-top: 12px !important; align-items: center !important; }
+.apps .tags { gap: 5px !important; }
+.apps .tags span { font-size: .66rem !important; padding: 4px 9px !important; }
+.apps .launch { width: 34px !important; height: 34px !important; font-size: .95rem !important; flex: none; }
+.apps .app:hover .launch { transform: rotate(45deg); }
+
+/* ---------- lower sections ---------- */
+.manifesto { margin: 56px auto !important; padding: 64px 7% !important; min-height: 0 !important; border-radius: 32px !important; }
+.standards { padding: 0 0 56px !important; }
+.standards-grid { margin-top: 26px !important; gap: 14px !important; }
+.standard { min-height: 0 !important; padding: 20px !important; border-radius: 20px !important; }
+.status-board, .trust { gap: 12px !important; }
+.contact { margin-bottom: 56px !important; }
+.cta { padding: 46px 6% !important; border-radius: 32px !important; }
+.cta h2 { font-size: clamp(2rem, 3.6vw, 3.2rem) !important; max-width: 14ch; }
+.policy { margin-bottom: 48px !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .apps { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .hero-inner { grid-template-columns: 1fr !important; padding-top: 112px !important; }
+  .orbit { max-width: 340px !important; }
+}
+@media (max-width: 820px) {
+  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; }
+  .intro { padding: 56px 0 28px !important; }
+}
+@media (max-width: 520px) {
+  .shell { width: calc(100% - 24px) !important; }
+  .apps { grid-template-columns: 1fr !important; }
+  .hero h1, h1 { font-size: clamp(2.3rem, 11vw, 3rem) !important; }
+  .orbit { display: none !important; }
+  .portfolio-wrap { padding: 40px 0 44px !important; }
+}
+
+/* ---------- "more coming" tile completes the last row ---------- */
+.apps::after {
+  content: "More Trivion apps are on the way  ✦"; grid-column: span 3;
+  display: flex; align-items: center; justify-content: center; min-height: 180px;
+  border: 1.5px dashed color-mix(in srgb, var(--mint, #7bb8ff) 55%, transparent); border-radius: 20px;
+  font: 700 1rem "Manrope", sans-serif; letter-spacing: .02em; color: var(--muted, #5b6b7d);
+  background: linear-gradient(135deg, rgba(var(--glow-rgb), .10), rgba(var(--glow-rgb), .02));
+}
+.apps:has(.app.hidden)::after { display: none; }
+@media (max-width: 1100px) { .apps::after { grid-column: span 1; } }
+@media (max-width: 520px) { .apps::after { display: none; } }
+.hero h1, h1 { font-size: clamp(2.6rem, 4.8vw, 4.3rem) !important; }
+@media (max-width: 520px) { .hero h1, h1 { font-size: clamp(2.3rem, 11vw, 3rem) !important; } }
+
+/* ---------- contact: calmer heading ---------- */
+.contact h2 { font-size: clamp(2rem, 3.4vw, 3rem) !important; max-width: 12ch !important; }
+.contact-copy { min-height: 0 !important; padding: 36px !important; border-radius: 28px !important; }
+.contact-form { padding: 26px !important; border-radius: 28px !important; }
+.contact-form textarea { min-height: 120px !important; }
+.trust { margin: 40px auto 56px !important; }
+.trust-card { min-height: 0 !important; }
+
+/* ---------- phones: compact horizontal app cards ---------- */
+@media (max-width: 520px) {
+  .apps { gap: 10px !important; }
+  .apps .app, .apps .app:nth-child(n) {
+    display: grid !important; grid-template-columns: 112px 1fr; grid-template-areas: "art top" "art h" "art p" "art foot";
+    column-gap: 12px; row-gap: 2px; padding: 10px !important; border-radius: 16px !important; align-items: start;
+  }
+  .apps .app-top { grid-area: top; }
+  .apps .app-type { display: none; }
+  .apps .app-art { grid-area: art; margin: 0 !important; aspect-ratio: 1 / 1; height: 100% !important; min-height: 112px; border-radius: 12px !important; }
+  .apps .app h3 { grid-area: h; font-size: 1.05rem !important; margin: 0 !important; }
+  .apps .app p { grid-area: p; font-size: .8rem !important; -webkit-line-clamp: 2; }
+  .apps .app-footer { grid-area: foot; padding-top: 6px !important; }
+  .apps .tags span:nth-child(n+2) { display: none; }
+  .apps .launch { width: 28px !important; height: 28px !important; font-size: .8rem !important; }
+  .contact-copy { padding: 26px !important; }
+}
