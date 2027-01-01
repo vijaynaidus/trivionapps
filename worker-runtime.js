@@ -824,8 +824,90 @@ function assetResponse(pathname) {
   });
 }
 
+// ---- Owner password login (used on Cloudflare; on Render, server.js does this) ----
+const OWNER_COOKIE = "trv_owner";
+const OWNER_COOKIE_DAYS = 30;
+const loginAttempts = new Map();
+
+function base64Url(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer))).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+async function ownerSignature(secret, value) {
+  const key = await crypto.subtle.importKey("raw", textEncoder.encode(`trivion-owner:${secret}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return base64Url(await crypto.subtle.sign("HMAC", key, textEncoder.encode(value)));
+}
+
+function sameText(a, b) {
+  if (a.length !== b.length) return false;
+  let difference = 0;
+  for (let index = 0; index < a.length; index += 1) difference |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  return difference === 0;
+}
+
+function readCookie(request, name) {
+  for (const part of String(request.headers.get("cookie") || "").split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return rest.join("=");
+  }
+  return "";
+}
+
+function ownerLoginPage(message = "", configured = true) {
+  const body = configured
+    ? `<div class="eyebrow">Owner report</div><h1>Private analytics.</h1><p class="lede">Enter the owner password to see visitors, clicks and enquiries.</p>${message ? `<p class="lede" style="color:#fca5a5">${escapeHtml(message)}</p>` : ""}<form method="post" action="/admin/login"><input type="password" name="password" autocomplete="current-password" placeholder="Owner password" required autofocus style="width:100%;margin:14px 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1628;color:#fff;font:inherit"><button class="button" type="submit" style="width:100%;cursor:pointer">Sign in</button></form>`
+    : `<div class="eyebrow">Setup needed</div><h1>Owner login is off.</h1><p class="lede">Add an ADMIN_PASSWORD secret to this site, then reload this page.</p>`;
+  return adminShell(`<main class="gate"><section class="gate-card">${body}</section></main>`, "Owner sign in");
+}
+
+const htmlResponse = (body, status = 200, headers = {}) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers } });
+
+// Returns a Response for the login/logout pages, otherwise the request with
+// owner identity set only when the signed cookie is valid.
+async function ownerAuth(request, env) {
+  const url = new URL(request.url);
+  const secret = env.ADMIN_PASSWORD || "";
+  if (url.pathname === "/admin/login" || url.pathname === "/signin-with-chatgpt") {
+    if (request.method !== "POST") return htmlResponse(ownerLoginPage("", Boolean(secret)));
+    if (!secret) return htmlResponse(ownerLoginPage("", false), 503);
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const recent = (loginAttempts.get(ip) || []).filter((time) => Date.now() - time < 15 * 60000);
+    if (recent.length >= 8) return htmlResponse(ownerLoginPage("Too many attempts. Try again in 15 minutes."), 429);
+    const form = await request.formData().catch(() => null);
+    const [given, expected] = await Promise.all([anonymousHash(String(form?.get("password") || "")), anonymousHash(secret)]);
+    if (!sameText(given, expected)) {
+      recent.push(Date.now());
+      loginAttempts.set(ip, recent);
+      return htmlResponse(ownerLoginPage("That password is not right."), 401);
+    }
+    const expires = String(Date.now() + OWNER_COOKIE_DAYS * 86400000);
+    const token = `${expires}.${await ownerSignature(secret, expires)}`;
+    const secure = url.protocol === "https:" ? "; Secure" : "";
+    return htmlResponse("", 303, { location: "/admin", "set-cookie": `${OWNER_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${OWNER_COOKIE_DAYS * 86400}${secure}` });
+  }
+  if (url.pathname === "/admin/logout" || url.pathname === "/signout-with-chatgpt") {
+    return htmlResponse("", 303, { location: "/", "set-cookie": `${OWNER_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` });
+  }
+  // Never trust identity headers sent by a browser.
+  const headers = new Headers(request.headers);
+  for (const name of [...headers.keys()]) if (name.startsWith("oai-")) headers.delete(name);
+  const [expires, mac] = readCookie(request, OWNER_COOKIE).split(".");
+  if (secret && expires && mac && Number(expires) > Date.now() && sameText(mac, await ownerSignature(secret, expires))) {
+    headers.set("oai-authenticated-user-id", OWNER_USER_ID);
+  }
+  const rebuilt = new Request(request, { headers });
+  if (request.cf) Object.defineProperty(rebuilt, "cf", { value: request.cf });
+  return rebuilt;
+}
+
 export default {
   async fetch(request, env, ctx) {
+    // Self-hosted (Cloudflare Workers): the site handles owner login itself.
+    if (env.HOSTING || env.ADMIN_PASSWORD !== undefined) {
+      const auth = await ownerAuth(request, env);
+      if (auth instanceof Response) return auth;
+      request = auth;
+    }
     const url = new URL(request.url);
 
     if (request.method === "POST" && url.pathname === "/api/analytics") {

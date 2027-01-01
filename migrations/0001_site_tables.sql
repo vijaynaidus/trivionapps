@@ -1,0 +1,23 @@
+-- Tables for the site's statistics, enquiries and checks (Cloudflare D1).
+CREATE TABLE IF NOT EXISTS app_visits (day text NOT NULL, app_slug text NOT NULL, visitor_hash text NOT NULL, first_seen text NOT NULL, last_seen text NOT NULL, visits integer DEFAULT 1 NOT NULL, PRIMARY KEY(day, app_slug, visitor_hash));
+CREATE TABLE IF NOT EXISTS daily_visitors (day text NOT NULL, visitor_hash text NOT NULL, first_seen text NOT NULL, last_seen text NOT NULL, page_views integer DEFAULT 1 NOT NULL, PRIMARY KEY(day, visitor_hash));
+CREATE TABLE IF NOT EXISTS visit_sessions (session_hash text PRIMARY KEY NOT NULL, visitor_hash text NOT NULL, day text NOT NULL, started_at text NOT NULL, last_seen text NOT NULL, device_type text NOT NULL, browser text NOT NULL, operating_system text NOT NULL, country text NOT NULL, region text NOT NULL, referrer_host text NOT NULL, campaign_source text NOT NULL, campaign_medium text NOT NULL, campaign_name text NOT NULL, entry_path text NOT NULL, exit_path text NOT NULL, page_views integer DEFAULT 1 NOT NULL, app_launches integer DEFAULT 0 NOT NULL, is_returning integer DEFAULT 0 NOT NULL, language text DEFAULT 'Unknown' NOT NULL, campaign_content text DEFAULT 'None' NOT NULL, campaign_term text DEFAULT 'None' NOT NULL, city text DEFAULT 'Unknown' NOT NULL);
+CREATE INDEX IF NOT EXISTS visit_sessions_day_idx ON visit_sessions (day);
+CREATE INDEX IF NOT EXISTS visit_sessions_visitor_idx ON visit_sessions (visitor_hash);
+CREATE INDEX IF NOT EXISTS visit_sessions_last_seen_idx ON visit_sessions (last_seen);
+CREATE TABLE IF NOT EXISTS admin_access_logs (id integer PRIMARY KEY AUTOINCREMENT NOT NULL, day text NOT NULL, accessed_at text NOT NULL, account_hash text NOT NULL, outcome text NOT NULL);
+CREATE TABLE IF NOT EXISTS daily_counters (day text NOT NULL, metric text NOT NULL, value integer DEFAULT 0 NOT NULL, PRIMARY KEY(day, metric));
+CREATE TABLE IF NOT EXISTS event_facts (event_hash text PRIMARY KEY NOT NULL, visitor_hash text NOT NULL, session_hash text NOT NULL, day text NOT NULL, created_at text NOT NULL, event_type text NOT NULL, label text NOT NULL, app_slug text NOT NULL, path text NOT NULL, value real DEFAULT 0 NOT NULL);
+CREATE INDEX IF NOT EXISTS event_facts_day_type_idx ON event_facts (day, event_type);
+CREATE INDEX IF NOT EXISTS event_facts_app_idx ON event_facts (app_slug);
+CREATE INDEX IF NOT EXISTS event_facts_session_idx ON event_facts (session_hash);
+CREATE TABLE IF NOT EXISTS performance_samples (session_hash text PRIMARY KEY NOT NULL, visitor_hash text NOT NULL, day text NOT NULL, recorded_at text NOT NULL, lcp_ms real DEFAULT 0 NOT NULL, inp_ms real DEFAULT 0 NOT NULL, cls real DEFAULT 0 NOT NULL, load_ms real DEFAULT 0 NOT NULL, connection_type text NOT NULL, viewport text NOT NULL, device_type text NOT NULL, country text NOT NULL);
+CREATE INDEX IF NOT EXISTS performance_samples_day_idx ON performance_samples (day);
+CREATE TABLE IF NOT EXISTS enquiries (id text PRIMARY KEY NOT NULL, created_at text NOT NULL, name text NOT NULL, email text NOT NULL, company text NOT NULL, message text NOT NULL, visitor_hash text NOT NULL, status text DEFAULT 'new' NOT NULL, consent integer DEFAULT 0 NOT NULL);
+CREATE INDEX IF NOT EXISTS enquiries_created_idx ON enquiries (created_at);
+CREATE TABLE IF NOT EXISTS app_health_checks (id integer PRIMARY KEY AUTOINCREMENT NOT NULL, day text NOT NULL, checked_at text NOT NULL, app_slug text NOT NULL, url text NOT NULL, status_code integer NOT NULL, response_ms integer NOT NULL, available integer NOT NULL, error text NOT NULL);
+CREATE INDEX IF NOT EXISTS app_health_app_time_idx ON app_health_checks (app_slug, checked_at);
+CREATE TABLE IF NOT EXISTS direct_app_events (event_hash text PRIMARY KEY NOT NULL, day text NOT NULL, created_at text NOT NULL, app_slug text NOT NULL, visitor_hash text NOT NULL, session_hash text NOT NULL, event_type text NOT NULL, label text NOT NULL, value real DEFAULT 0 NOT NULL);
+CREATE INDEX IF NOT EXISTS direct_app_events_day_app_idx ON direct_app_events (day, app_slug);
+CREATE TABLE IF NOT EXISTS search_metrics (id integer PRIMARY KEY AUTOINCREMENT NOT NULL, day text NOT NULL, query text NOT NULL, page text NOT NULL, country text NOT NULL, device text NOT NULL, impressions integer DEFAULT 0 NOT NULL, clicks integer DEFAULT 0 NOT NULL, position real DEFAULT 0 NOT NULL);
+CREATE INDEX IF NOT EXISTS search_metrics_day_idx ON search_metrics (day);

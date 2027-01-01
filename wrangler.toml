@@ -1,0 +1,20 @@
+# Cloudflare Workers settings for www.trivionapps.com.
+# Deploy: npm run build && npx wrangler deploy
+name = "trivionapps"
+main = "dist/server/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+HOSTING = "cloudflare"
+
+# Statistics, enquiries and app checks (created 1 Jan 2027, tables already added).
+# New tables later: npx wrangler d1 migrations apply trivionapps --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "trivionapps"
+database_id = "04d26203-a48b-4f2d-8001-db411a714c92"
+migrations_dir = "migrations"
+
+# Owner password for /admin (never put it in this file):
+#   npx wrangler secret put ADMIN_PASSWORD
