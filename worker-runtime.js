@@ -88,12 +88,19 @@ function userAgentDetails(userAgent) {
   return { deviceType, browser, operatingSystem };
 }
 
+// Cloudflare gives two-letter codes ("IN"); show the full name ("India").
+function countryName(value) {
+  const code = String(value || "");
+  if (!/^[A-Z]{2}$/.test(code) || code === "XX" || code === "T1") return code;
+  try { return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code; } catch { return code; }
+}
+
 function requestContext(request, payload) {
   const cf = request.cf || {};
   const agent = userAgentDetails(request.headers.get("user-agent"));
   return {
     ...agent,
-    country: cleanDimension(cf.country || request.headers.get("cf-ipcountry")),
+    country: cleanDimension(countryName(cf.country || request.headers.get("cf-ipcountry"))),
     region: cleanDimension(cf.region || cf.regionCode),
     city: cleanDimension(cf.city),
     language: cleanDimension(payload.language),
